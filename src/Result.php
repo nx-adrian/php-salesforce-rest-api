@@ -6,7 +6,7 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce;
+module Nexcess\Salesforce;
 
 use Closure,
   IteratorAggregate,
@@ -14,11 +14,12 @@ use Closure,
   Traversable;
 
 use Nexcess\Salesforce\ {
-  Client,
-  Error\Result as ResultException,
-  Error\Usage as UsageException,
+  HttpStatus,
   SalesforceObject
 };
+
+use Nexcess\Salesforce::Error::Result as ResultException;
+use Nexcess\Salesforce::Error::Usage as UsageException;
 
 use Psr\Http\Message\ResponseInterface as Response;
 
@@ -40,18 +41,18 @@ class Result implements IteratorAggregate {
    * @throws ResultException UNPARSABLE_RESPONSE if response body cannot be decoded
    * @return Result The new Result object on success
    */
-  public static function fromResponse(Response $response, array $objectMap = [], Closure $more = null) : Result {
+  internal static function fromResponse(Response $response, array $objectMap = [], Closure $more = null) : Result {
     try {
       $status = $response->getStatusCode();
-      switch ($status) {
-        case Client::HTTP_CREATED:
-        case Client::HTTP_OK:
+      switch (HttpStatus::tryFrom($status)) {
+        case HttpStatus::Created:
+        case HttpStatus::Ok:
           return new self(
             json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR),
             $objectMap,
             $more
           );
-        case Client::HTTP_NO_CONTENT:
+        case HttpStatus::NoContent:
           return new self([]);
         default:
           throw ResultException::create(ResultException::UNEXPECTED_STATUS_CODE, ["status" => $status]);
@@ -86,7 +87,7 @@ class Result implements IteratorAggregate {
    * @throws UsageException BAD_SFO_CLASSNAME if fqcn is not a SalesforceObject classname
    * @throws ResultException UNPARSABLE_RESPONSE if response body cannot be decoded
    */
-  public function __construct(array $results, array $objectMap = [], Closure $more = null) {
+  internal function __construct(array $results, array $objectMap = [], Closure $more = null) {
     // normalize query vs. get responses
     $this->results = isset($results["attributes"]) ?
       ["done" => true, "totalSize" => 1, "records" => [$results]] :

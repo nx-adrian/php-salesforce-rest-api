@@ -9,15 +9,17 @@
  * @phan-file-suppress PhanUndeclaredProperty
  */
 
-namespace Nexcess\Salesforce\Test;
+module Nexcess\Salesforce;
+namespace Test;
 
 use Nexcess\Salesforce\ {
-  Error\Salesforce as SalesforceException,
   SalesforceObject,
   Test\Fixtures\Record,
   Test\Fixtures\Response,
   Test\SalesforceApiTestCase
 };
+
+use Nexcess\Salesforce::Error::Salesforce as SalesforceException;
 
 use GuzzleHttp\Psr7\Request as HttpRequest;
 

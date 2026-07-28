@@ -7,18 +7,20 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce\Test;
+module Nexcess\Salesforce;
+namespace Test;
 
 use stdClass;
 
 use Nexcess\Salesforce\ {
-  Error\Salesforce as SalesforceException,
-  Error\Usage as UsageException,
   SalesforceObject,
   Test\Fixtures\Record,
   Test\Fixtures\Response,
   Test\SalesforceApiTestCase
 };
+
+use Nexcess\Salesforce::Error::Salesforce as SalesforceException;
+use Nexcess\Salesforce::Error::Usage as UsageException;
 
 use GuzzleHttp\ {
   Psr7\Request as HttpRequest,

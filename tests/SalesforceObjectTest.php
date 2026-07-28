@@ -9,16 +9,18 @@
  * @phan-file-suppress PhanUndeclaredProperty
  */
 
-namespace Nexcess\Salesforce\Test;
+module Nexcess\Salesforce;
+namespace Test;
 
 use Nexcess\Salesforce\ {
-  Error\Usage as UsageException,
-  Error\Validation as ValidationException,
   SalesforceObject,
   Test\Fixtures\Example,
   Test\Fixtures\Record,
   Test\TestCase
 };
+
+use Nexcess\Salesforce::Error::Usage as UsageException;
+use Nexcess\Salesforce::Error::Validation as ValidationException;
 
 /**
  * SalesforceObject tests.

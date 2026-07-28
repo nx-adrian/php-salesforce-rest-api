@@ -6,17 +6,20 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce;
+module Nexcess\Salesforce;
 
 use Closure,
   Throwable;
 
 use Nexcess\Salesforce\ {
-  Error\Salesforce as SalesforceException,
-  Error\Usage as UsageException,
+  HttpStatus,
   Result,
-  SalesforceObject
+  SalesforceObject,
+  SoqlType
 };
+
+use Nexcess\Salesforce::Error::Salesforce as SalesforceException;
+use Nexcess\Salesforce::Error::Usage as UsageException;
 
 use GuzzleHttp\Client as HttpClient;
 
@@ -29,23 +32,6 @@ class Client {
 
   /** @var string Target Salesforce Api version. */
   public const API_VERSION = "v56.0";
-
-  /**
-   * Supported SOQL data types.
-   *
-   * @var string TYPE_STRING
-   * @var string TYPE_INTEGER
-   * @var string TYPE_FLOAT
-   * @var string TYPE_DECIMAL
-   * @var string TYPE_BOOLEAN
-   * @var string TYPE_NULL
-   */
-  public const TYPE_STRING = "string";
-  public const TYPE_INTEGER = "integer";
-  public const TYPE_FLOAT = "double";
-  public const TYPE_DECIMAL = "decimal";
-  public const TYPE_BOOLEAN = "boolean";
-  public const TYPE_NULL = "NULL";
 
   /** @var string Base path for Api requests. */
   protected const API_PATH = "/services/data/" . self::API_VERSION;
@@ -65,17 +51,6 @@ class Client {
     "'" => "\\'",
     "\\" => "\\\\"
   ];
-
-  /**
-   * Relevant HTTP status codes.
-   *
-   * @var int HTTP_OK
-   * @var int HTTP_CREATED
-   * @var int HTTP_NO_CONTENT
-   */
-  public const HTTP_OK = 200;
-  public const HTTP_CREATED = 201;
-  public const HTTP_NO_CONTENT = 204;
 
   /** @var HttpClient Api client. */
   private HttpClient $httpClient;
@@ -100,7 +75,7 @@ class Client {
    */
   public function create(SalesforceObject $object) : SalesforceObject {
     $response = $this->request("POST", "/sobjects/{$object->type()}", ["json" => $object->toArray()]);
-    if ($response->getStatusCode() !== self::HTTP_CREATED) {
+    if ($response->getStatusCode() !== HttpStatus::Created->value) {
       throw SalesforceException::create(
         SalesforceException::CREATE_FAILED,
         $this->getResponseContext($response)
@@ -144,7 +119,7 @@ class Client {
    */
   public function deleteByExternalId(string $type, string $idField, string $id) : Result {
     $response = $this->request("DELETE", "/sobjects/{$type}/{$idField}/{$id}");
-    if ($response->getStatusCode() !== self::HTTP_NO_CONTENT) {
+    if ($response->getStatusCode() !== HttpStatus::NoContent->value) {
       throw SalesforceException::create(
         SalesforceException::DELETE_FAILED,
         $this->getResponseContext($response)
@@ -175,7 +150,7 @@ class Client {
    */
   public function getByExternalId(string $type, string $idField, string $id) : Result {
     $response = $this->request("GET", "/sobjects/{$type}/{$idField}/{$id}");
-    if ($response->getStatusCode() !== self::HTTP_OK) {
+    if ($response->getStatusCode() !== HttpStatus::Ok->value) {
       throw SalesforceException::create(
         SalesforceException::GET_FAILED,
         $this->getResponseContext($response)
@@ -229,7 +204,7 @@ class Client {
       ["query" => ["q" => $this->prepare($template, $parameters)]]
     );
 
-    if ($response->getStatusCode() !== self::HTTP_OK) {
+    if ($response->getStatusCode() !== HttpStatus::Ok->value) {
       throw SalesforceException::create(
         SalesforceException::GET_FAILED,
         $this->getResponseContext($response)
@@ -291,7 +266,7 @@ class Client {
       ["json" => $fields]
     );
 
-    if ($response->getStatusCode() !== self::HTTP_OK) {
+    if ($response->getStatusCode() !== HttpStatus::Ok->value) {
       throw SalesforceException::create(
         SalesforceException::UPDATE_FAILED,
         $this->getResponseContext($response)
@@ -362,75 +337,75 @@ class Client {
    * Quotes a value for use in a SOQL query.
    *
    * @param mixed $value The value to quote
-   * @throws UsageException UNSUPPORTED_DATATTYPE if the given type is not one of self::TYPE_*
+   * @throws UsageException UNSUPPORTED_DATATYPE if the value's type has no SoqlType
    * @throws UsageException UNQUOTABLE_VALUE if the value cannot be quoted as the given type
-   * @param string $type The intended datatype
+   * @param SoqlType|null $type The intended datatype; inferred from $value when omitted
    */
-  protected function quote($value, string $type = null) : string {
+  protected function quote(mixed $value, ? SoqlType $type = null) : string {
     $actualType = gettype($value);
-    switch ($type ?? $actualType) {
-      case self::TYPE_STRING:
-        if (! in_array($actualType, [self::TYPE_STRING, self::TYPE_INTEGER, self::TYPE_FLOAT])) {
+    switch ($type ?? SoqlType::tryFrom($actualType)) {
+      case SoqlType::String:
+        if (! in_array($actualType, [SoqlType::String->value, SoqlType::Integer->value, SoqlType::Float->value])) {
           throw UsageException::create(
             UsageException::UNQUOTABLE_VALUE,
-            ["type" => $type, "actualType" => $actualType, "value" => $value]
+            ["type" => $type?->value, "actualType" => $actualType, "value" => $value]
           );
         }
 
         return "'" . strtr($value, self::ESCAPE_MAP) . "'";
-      case self::TYPE_INTEGER:
+      case SoqlType::Integer:
         $integer = filter_var($value, FILTER_VALIDATE_INT);
         if ($integer === false) {
           throw UsageException::create(
             UsageException::UNQUOTABLE_VALUE,
-            ["type" => $type, "actualType" => $actualType, "value" => $value]
+            ["type" => $type?->value, "actualType" => $actualType, "value" => $value]
           );
         }
 
         return $integer;
-      case self::TYPE_FLOAT:
+      case SoqlType::Float:
         $float = filter_var($value, FILTER_VALIDATE_FLOAT);
         if ($float === false) {
           throw UsageException::create(
             UsageException::UNQUOTABLE_VALUE,
-            ["type" => $type, "actualType" => $actualType, "value" => $value]
+            ["type" => $type?->value, "actualType" => $actualType, "value" => $value]
           );
         }
 
         return $float;
-      case self::TYPE_DECIMAL:
+      case SoqlType::Decimal:
         if (
-          $actualType !== self::TYPE_INTEGER &&
-          ! ($actualType === self::TYPE_FLOAT && filter_var($value, FILTER_VALIDATE_INT) !== false) &&
-          ! ($actualType === self::TYPE_STRING && filter_var($value, FILTER_VALIDATE_FLOAT) !== false)
+          $actualType !== SoqlType::Integer->value &&
+          ! ($actualType === SoqlType::Float->value && filter_var($value, FILTER_VALIDATE_INT) !== false) &&
+          ! ($actualType === SoqlType::String->value && filter_var($value, FILTER_VALIDATE_FLOAT) !== false)
         ) {
           throw UsageException::create(
             UsageException::UNQUOTABLE_VALUE,
-            ["type" => $type, "actualType" => $actualType, "value" => $value]
+            ["type" => $type?->value, "actualType" => $actualType, "value" => $value]
           );
         }
 
         return (string) $value;
-      case self::TYPE_BOOLEAN:
-        if ($actualType !== self::TYPE_BOOLEAN) {
+      case SoqlType::Boolean:
+        if ($actualType !== SoqlType::Boolean->value) {
           throw UsageException::create(
             UsageException::UNQUOTABLE_VALUE,
-            ["type" => $type, "actualType" => $actualType, "value" => $value]
+            ["type" => $type?->value, "actualType" => $actualType, "value" => $value]
           );
         }
 
         return json_encode($value);
-      case self::TYPE_NULL:
-        if ($actualType !== self::TYPE_NULL) {
+      case SoqlType::Null:
+        if ($actualType !== SoqlType::Null->value) {
           throw UsageException::create(
             UsageException::UNQUOTABLE_VALUE,
-            ["type" => $type, "actualType" => $actualType, "value" => $value]
+            ["type" => $type?->value, "actualType" => $actualType, "value" => $value]
           );
         }
 
         return json_encode($value);
       default:
-        throw UsageException::create(UsageException::UNSUPPORTED_DATATYPE, ["type" => $type]);
+        throw UsageException::create(UsageException::UNSUPPORTED_DATATYPE, ["type" => $actualType]);
     }
   }
 

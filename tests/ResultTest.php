@@ -9,10 +9,10 @@
  * @phan-file-suppress PhanUndeclaredProperty
  */
 
-namespace Nexcess\Salesforce\Test;
+module Nexcess\Salesforce;
+namespace Test;
 
 use Nexcess\Salesforce\ {
-  Error\Result as ResultException,
   Result,
   SalesforceObject,
   Test\Fixtures\Example,
@@ -21,6 +21,8 @@ use Nexcess\Salesforce\ {
   Test\Fixtures\Team,
   Test\TestCase
 };
+
+use Nexcess\Salesforce::Error::Result as ResultException;
 
 /**
  * Test cases for the Result class.

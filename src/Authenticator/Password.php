@@ -6,12 +6,9 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce\Authenticator;
+module Nexcess\Salesforce::Authenticator;
 
-use Nexcess\Salesforce\ {
-  Authenticator\Authenticator,
-  Error\Authentication as AuthenticationException
-};
+use Nexcess\Salesforce::Error::Authentication as AuthenticationException;
 
 use GuzzleHttp\Client as HttpClient;
 

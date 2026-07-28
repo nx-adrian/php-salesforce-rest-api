@@ -6,11 +6,9 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce\Error;
+module Nexcess\Salesforce::Error;
 
 use AT\Exceptable\Spl\RuntimeException;
-
-use Nexcess\Salesforce\Error;
 
 class Authentication extends RuntimeException implements Error {
 

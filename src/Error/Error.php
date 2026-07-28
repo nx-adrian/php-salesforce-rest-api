@@ -6,11 +6,13 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce;
+module Nexcess\Salesforce::Error;
 
 use Throwable;
 
 /**
  * Base type for all php-salesforce-rest-api errors.
+ *
+ * Catch this to catch anything this package throws.
  */
 interface Error extends Throwable {}

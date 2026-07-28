@@ -6,14 +6,13 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce;
+module Nexcess\Salesforce;
 
-use Nexcess\Salesforce\ {
-  Error\Usage as UsageException,
-  Error\Result as ResultException,
-  Error\Validation as ValidationException,
-  Validator
-};
+use Nexcess\Salesforce\Validator;
+
+use Nexcess\Salesforce::Error::Usage as UsageException;
+use Nexcess\Salesforce::Error::Result as ResultException;
+use Nexcess\Salesforce::Error::Validation as ValidationException;
 
 /**
  * Represents a generic Salesforce object (record).

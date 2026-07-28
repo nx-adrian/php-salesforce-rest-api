@@ -6,13 +6,11 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce\Error;
+module Nexcess\Salesforce::Error;
 
 use Throwable;
 
 use AT\Exceptable\Spl\RuntimeException;
-
-use Nexcess\Salesforce\Error;
 
 /**
  * Validation errors.

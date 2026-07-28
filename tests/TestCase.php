@@ -7,7 +7,8 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce\Test;
+module Nexcess\Salesforce;
+namespace Test;
 
 use Throwable;
 
