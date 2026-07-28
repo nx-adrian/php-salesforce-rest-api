@@ -6,7 +6,7 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce;
+module Nexcess\Salesforce;
 
 use Closure,
   Throwable;
@@ -73,9 +73,9 @@ class Client {
    * @var int HTTP_CREATED
    * @var int HTTP_NO_CONTENT
    */
-  public const HTTP_OK = 200;
-  public const HTTP_CREATED = 201;
-  public const HTTP_NO_CONTENT = 204;
+  internal const HTTP_OK = 200;
+  internal const HTTP_CREATED = 201;
+  internal const HTTP_NO_CONTENT = 204;
 
   /** @var HttpClient Api client. */
   private HttpClient $httpClient;

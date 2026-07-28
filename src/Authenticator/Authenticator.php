@@ -6,7 +6,8 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce\Authenticator;
+module Nexcess\Salesforce;
+namespace Authenticator;
 
 use GuzzleHttp\Client as HttpClient;
 

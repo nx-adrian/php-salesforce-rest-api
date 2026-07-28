@@ -6,7 +6,7 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce;
+module Nexcess\Salesforce;
 
 use Closure,
   IteratorAggregate,
@@ -40,7 +40,7 @@ class Result implements IteratorAggregate {
    * @throws ResultException UNPARSABLE_RESPONSE if response body cannot be decoded
    * @return Result The new Result object on success
    */
-  public static function fromResponse(Response $response, array $objectMap = [], Closure $more = null) : Result {
+  internal static function fromResponse(Response $response, array $objectMap = [], Closure $more = null) : Result {
     try {
       $status = $response->getStatusCode();
       switch ($status) {

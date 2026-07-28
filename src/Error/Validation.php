@@ -6,7 +6,8 @@
  * @license MIT
  */
 
-namespace Nexcess\Salesforce\Error;
+module Nexcess\Salesforce;
+namespace Error;
 
 use Throwable;
 

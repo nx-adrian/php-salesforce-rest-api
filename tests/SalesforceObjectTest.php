@@ -9,7 +9,8 @@
  * @phan-file-suppress PhanUndeclaredProperty
  */
 
-namespace Nexcess\Salesforce\Test;
+module Nexcess\Salesforce;
+namespace Test;
 
 use Nexcess\Salesforce\ {
   Error\Usage as UsageException,
